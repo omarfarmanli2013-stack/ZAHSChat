@@ -216,8 +216,8 @@ document.getElementById('classlist').innerHTML=Object.entries(grades).map(([g,cs
 // ---------------- V7 Global Chat: real backend only ----------------
 // Bu iki dəyəri Supabase layihəsinin Project Settings > API bölməsindən doldur.
 // Anon/publishable key istifadə et. service_role açarını HTML-ə HEÇ VAXT yazma.
-const ZAHS_SUPABASE_URL = 'SUPABASE_PROJECT_URL_HERE';
-const ZAHS_SUPABASE_ANON_KEY = 'SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE';
+const ZAHS_SUPABASE_URL = 'https://aejbzdlybcisovhmetkg.supabase.co';
+const ZAHS_SUPABASE_ANON_KEY = 'sb_publishable_p10egGcffEpusvhUeaeNwA_aLjd0I46';
 let zahsSupabase=null, chatChannel=null, currentChatUser=null;
 const chatEl=document.getElementById('chat'), chatStateEl=document.getElementById('chat-state');
 function chatState(message){chatStateEl.textContent=message}

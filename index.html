@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151522">
+<title>ZAHSChat: Version Om3ga — V7</title>
+<style>
+:root{--bg:#10111a;--panel:#191b29;--panel2:#222438;--line:#30334a;--text:#f4f3fb;--muted:#a5a8bf;--purple:#8b5cf6;--blue:#4388f5;--green:#3bc58b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:19px 18px 14px;background:linear-gradient(135deg,#272044,#172849);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:18px;margin:0}.sub{font-size:10px;letter-spacing:1.5px;color:#c6c2df;margin-top:3px}
+.status{margin-left:auto;font-size:11px;color:#b9f4d8;background:#174536;padding:6px 9px;border-radius:20px}
+main{max-width:720px;margin:auto;padding:17px 15px 94px}
+.hello{font-size:22px;font-weight:800;margin:7px 0 5px}.desc{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
+.section-title{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1.2px;margin:22px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:14px 12px;min-height:92px;text-align:left;color:var(--text);cursor:pointer}
+.tile:active{transform:scale(.98)}.tile .ico{font-size:21px;margin-bottom:9px}.tile strong{display:block;font-size:13px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.tile.feature{background:linear-gradient(135deg,#30254f,#1c3152);border-color:#514078}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.panel-head strong{font-size:14px}.pill{font-size:10px;color:#cbbaff;background:#392e58;border-radius:20px;padding:5px 8px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #2b2e41}.item:first-of-type{border-top:0}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5268b8,#8b5cf6);font-weight:700;flex:none}
+.item b{font-size:12px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#171825ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.bottom button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px 2px;cursor:pointer}.bottom button span{display:block;font-size:19px;margin-bottom:3px}.bottom button.active{color:#c7b2ff}
+.view{display:none}.view.active{display:block}
+.back{border:0;background:var(--panel2);color:white;padding:8px 12px;border-radius:9px;margin-bottom:12px}
+.chatbox{height:42vh;min-height:220px;overflow:auto}.bubble{background:var(--panel2);padding:10px 12px;border-radius:12px;margin:9px 0;font-size:13px;max-width:88%}.bubble.me{margin-left:auto;background:#44336e}
+.composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;color:white}.composer button{background:var(--purple);color:white;border:0;border-radius:10px;padding:0 15px;font-weight:700}
+.notice{color:var(--muted);font-size:11px;line-height:1.5;margin-top:14px}
+@media(min-width:650px){main{padding-top:28px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hello{font-size:27px}.bottom{max-width:720px;left:50%;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+
+.game-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.game-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;font-weight:650;cursor:pointer}
+.game-btn.primary{background:linear-gradient(100deg,var(--purple),var(--blue));border:0}
+.game-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
+.game-status{color:#cbbaff;font-size:13px;margin:10px 0;min-height:20px}
+.ttt-board{display:grid;grid-template-columns:repeat(3, minmax(70px,100px));gap:7px;justify-content:center;margin:16px auto}
+.ttt-cell{height:88px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--text);font-size:34px;font-weight:800;cursor:pointer}
+.ttt-cell:disabled{cursor:default;opacity:.9}
+.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,440px);margin:14px auto;border:3px solid #777}
+.chess-square{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(27px,7.2vw,48px);line-height:1;border:0;border-radius:0;padding:0;cursor:pointer;min-width:0}
+.chess-square.light{background:#e6d9c2}
+.chess-square.dark{background:#7c6595}
+.chess-square.selected{outline:3px solid #54d6a0;outline-offset:-3px}
+.chess-square:disabled{cursor:default}
+.chess-piece{display:block;line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
+.chess-piece.white{color:#fffdf4;-webkit-text-fill-color:#fffdf4;-webkit-text-stroke:1px #24202f;text-shadow:0 1px 2px #24202f}
+.chess-piece.black{color:#17131f;-webkit-text-fill-color:#17131f;-webkit-text-stroke:1px #f1e9dc;text-shadow:0 1px 1px #f1e9dc}
+.chess-piece.winner{color:#35e58b;-webkit-text-fill-color:#35e58b;-webkit-text-stroke:1px #123d2b;text-shadow:0 1px 3px #123d2b}
+.chess-square.winner-king{background:#238b59!important;box-shadow:inset 0 0 0 3px #83ffc0}
+.chess-square.loser-king{background:#b83245!important;box-shadow:inset 0 0 0 3px #ff9aa5}
+.answer-option{display:block;width:100%;text-align:left;padding:11px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer}
+.answer-option:disabled{opacity:.75;cursor:default}
+@media(max-width:380px){.chess-square{font-size:clamp(25px,8vw,34px)}.ttt-cell{height:74px}}
+
+
+.authing .bottom{display:none}
+.auth-card{padding:18px 16px}
+.field{display:block;margin:0 0 15px}
+.field>span{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--text);font-size:16px}
+.field input:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+.field.invalid input{border-color:#e5646e}
+.field .hint{display:block;font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.field .err{display:block;font-size:12px;color:#ff9aa2;margin-top:6px}
+.show-pw{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);margin:2px 0 18px}
+.show-pw input{width:18px;height:18px;accent-color:var(--purple)}
+.submit-btn{width:100%;border:0;border-radius:10px;padding:14px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(100deg,var(--purple),var(--blue));cursor:pointer}
+.submit-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* V7 Global Chat */
+.chatbox{height:52vh;min-height:260px;display:flex;flex-direction:column;gap:8px;padding:12px}
+.chatbox .bubble{margin:0;max-width:86%;overflow-wrap:anywhere}
+.bubble.other{align-self:flex-start;background:#262a40}
+.bubble.me{align-self:flex-end;background:#44336e}
+.bubble .meta{display:flex;gap:9px;align-items:center;font-size:10px;color:#c3c4d6;margin-bottom:5px}
+.bubble .body{white-space:pre-wrap;line-height:1.45}
+.chat-auth{margin:10px 0;padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.chat-auth input{width:100%;margin:5px 0 9px;background:#171a29;border:1px solid var(--line);border-radius:9px;padding:11px;color:white}
+.chat-auth button{background:linear-gradient(100deg,var(--purple),var(--blue));color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.chat-state{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
+.composer button:disabled,.composer input:disabled{opacity:.5;cursor:not-allowed}
+
+</style>
+</head>
+<body class="authing">
+<header><div class="brand"><div class="logo">Z</div><div><h1>ZAHSChat</h1><div class="sub">VERSION OM3GA</div></div><div class="status" id="global-status">● BACKEND QOŞULMAYIB</div></div></header>
+<main>
+<section class="view active" id="register">
+<div class="hello">Qeydiyyat</div>
+<p class="desc">ZAHSChat-a qoşulmaq üçün məlumatlarını yaz.</p>
+<form class="panel auth-card" id="reg-form" novalidate>
+<label class="field"><span>Ad</span><input id="reg-ad" autocomplete="given-name" autocapitalize="words" aria-describedby="err-ad"><small class="err" id="err-ad" aria-live="polite"></small></label>
+<label class="field"><span>Soyad</span><input id="reg-soyad" autocomplete="family-name" autocapitalize="words" aria-describedby="err-soyad"><small class="err" id="err-soyad" aria-live="polite"></small></label>
+<label class="field"><span>İş nömrəsi</span><input id="reg-is" inputmode="numeric" autocomplete="off" aria-describedby="hint-is err-is"><small class="hint" id="hint-is">İmtahanlarda (LQT monitorinqi kimi) istifadə olunan iş nömrən.</small><small class="err" id="err-is" aria-live="polite"></small></label>
+<label class="field"><span>Parol</span><input id="reg-parol" type="password" autocomplete="new-password" aria-describedby="hint-parol err-parol"><small class="hint" id="hint-parol">Ən azı 8 simvol.</small><small class="err" id="err-parol" aria-live="polite"></small></label>
+<label class="field"><span>Parolu təkrar yaz</span><input id="reg-parol2" type="password" autocomplete="new-password" aria-describedby="err-parol2"><small class="err" id="err-parol2" aria-live="polite"></small></label>
+<label class="show-pw"><input type="checkbox" id="reg-show"> Parolları göstər</label>
+<button class="submit-btn" type="submit">Qeydiyyatdan keç</button>
+<p class="notice">Demo rejimi: yazdığın məlumatlar heç yerə göndərilmir və saxlanmır. Real qeydiyyat üçün server qoşulacaq.</p>
+</form>
+</section>
+
+<section class="view" id="home">
+<div class="hello" id="hello">Salam! 👋</div><p class="desc">Liseyimizin rəqəmsal icmasına xoş gəlmisən. Bütün bölmələr bir platformada.</p>
+<div class="section-title">ƏSAS BÖLMƏLƏR</div>
+<div class="grid">
+<button class="tile feature" onclick="show('global')"><div class="ico">💬</div><strong>Global Chat</strong><small>Ümumi söhbət otağı</small></button>
+<button class="tile" onclick="show('classes')"><div class="ico">🏫</div><strong>Classrooms</strong><small>34 sinif otağı</small></button>
+<button class="tile" onclick="show('friends')"><div class="ico">👥</div><strong>Friends</strong><small>Dostlar və şəxsi mesajlar</small></button>
+<button class="tile" onclick="show('games')"><div class="ico">🎮</div><strong>Zəka Oyunları</strong><small>Şahmat, X-O və tapmacalar</small></button>
+<button class="tile" onclick="show('news')"><div class="ico">📰</div><strong>ZAHS News</strong><small>Lisey xəbərləri və elanlar</small></button>
+<button class="tile" onclick="show('community')"><div class="ico">🏛️</div><strong>ZAHS Community</strong><small>Parlament və nailiyyətlər</small></button>
+<button class="tile" onclick="show('profile')"><div class="ico">👤</div><strong>Profile</strong><small>Şagird profili</small></button>
+</div>
+<div class="section-title">SON ELANLAR — NÜMUNƏ</div>
+<div class="panel"><div class="panel-head"><strong>ZAHS News</strong><span class="pill">TEST MƏLUMATI</span></div>
+<div class="item"><div class="avatar">📅</div><div><b>Lisey tədbirləri</b><small>Tədbir xəbərləri burada görünəcək</small></div></div>
+<div class="item"><div class="avatar">🏆</div><div><b>Şagird nailiyyətləri</b><small>Olimpiada və müsabiqə xəbərləri</small></div></div></div>
+<p class="notice">Bu prototipdə qeydiyyat forması hələ demo rejimindədir. Global Chat üçün ayrıca təsdiqlənmiş backend hesabı tələb olunur.</p>
+</section>
+
+<section class="view" id="global">
+ <button class="back" onclick="goBack()">← Geri</button><div class="hello">💬 Global Chat</div><p class="desc">Təsdiqlənmiş üzvlər üçün ümumi söhbət otağı.</p>
+ <div class="chat-auth" id="chat-auth">
+  <b>Şagird hesabı ilə giriş</b>
+  <p class="chat-state">Chat yalnız məktəb tərəfindən yaradılmış/təsdiqlənmiş hesablarla açılır. Test üçün real şagird məlumatı istifadə etmə.</p>
+  <label class="field"><span>Təsdiqlənmiş hesabın e-poçtu</span><input id="chat-email" type="email" autocomplete="username" placeholder="məktəb hesabı"></label>
+  <label class="field"><span>Parol</span><input id="chat-password" type="password" autocomplete="current-password" placeholder="Parol"></label>
+  <button type="button" id="chat-login">Daxil ol</button>
+  <button type="button" id="chat-logout" hidden>Çıxış</button>
+ </div>
+ <div class="chat-state" id="chat-state" role="status" aria-live="polite">Backend bağlantısı gözlənilir. Supabase parametrləri əlavə edilməyib.</div>
+ <div class="panel chatbox" id="chat" aria-live="polite"><div class="bubble">Global Chat serverə qoşulduqdan və hesabla daxil olduqdan sonra açılacaq.</div></div>
+ <form class="composer" id="send"><input id="message" placeholder="Mesaj yaz..." autocomplete="off" maxlength="1000" disabled><button id="chat-send" disabled>Göndər</button></form>
+ <p class="notice">Mesajlar serverdə saxlanır. Söyüş filtri, xəbərdarlıq, mute və blok server tərəfində tətbiq olunur. Backend konfiqurasiya edilməyibsə, mesaj göndərmək bağlı qalır.</p>
+ </section>
+
+<section class="view" id="classes"><button class="back" onclick="goBack()">← Geri</button><div class="hello">🏫 Classrooms</div><p class="desc">Sinif otaqları — layihədə planlaşdırılan 34 sinif.</p><div class="panel" id="classlist"></div></section>
+<section class="view" id="friends"><button class="back" onclick="goBack()">← Geri</button><div class="hello">👥 Friends</div><p class="desc">Dostluq sorğuları və şəxsi mesajlaşma.</p><div class="panel">Dostluq sistemi real hesablar qurulduqdan sonra əlavə ediləcək.</div></section>
+<section class="view" id="games">
+<button class="back" onclick="goBack()">← Geri</button>
+<div class="hello">🧠 Zəka Oyunları</div>
+<p class="desc">Şahmat, X-O, məntiq tapmacaları və bilik yarışları.</p>
+<div class="game-toolbar">
+<button class="game-btn primary" onclick="openGame('chess')">♟️ Şahmat</button>
+<button class="game-btn" onclick="openGame('xo')">❎ X-O</button>
+
+<button class="game-btn" onclick="openGame('logic')">🧩 Məntiq</button>
+<button class="game-btn" onclick="openGame('quiz')">🏆 Bilik yarışı</button>
+</div>
+<div id="game-home" class="game-card">
+<strong>Oyun seç</strong>
+<p class="desc" style="margin:7px 0 0">Başlamaq üçün yuxarıdakı oyunlardan birinə toxun. Oyunlar hazırda eyni cihazda oynamaq üçündür.</p>
+</div>
+<div id="game-chess" class="game-card" hidden>
+<strong>♟️ Şahmat</strong>
+<p class="desc">İki nəfərlik lokal şahmat. Gediş etmək üçün əvvəl fiquru, sonra gedəcəyi xananı seç.</p>
+<div id="chess-status" class="game-status">Şahmat yüklənir…</div>
+<div id="chess-board" class="chess-board" aria-label="Şahmat taxtası"></div>
+<div class="game-toolbar"><button class="game-btn" onclick="resetChess()">Yenidən başla</button><button class="game-btn" onclick="undoChess()">Gedişi geri al</button></div>
+<p class="notice">Şahmatın tam qaydaları və gedişlərin qanuniliyi chess.js mühərriki ilə yoxlanılır. Bu funksiya üçün internet bağlantısı tələb olunur.</p>
+</div>
+<div id="game-xo" class="game-card" hidden>
+<strong>❎ X-O</strong><p class="desc">İki nəfər eyni cihazda növbə ilə oynayır.</p>
+<div id="xo-status" class="game-status">X başlayır.</div><div id="xo-board" class="ttt-board"></div>
+<div class="game-toolbar"><button class="game-btn" onclick="resetXO()">Yenidən başla</button></div>
+</div>
+<div id="game-logic" class="game-card" hidden>
+<strong>🧩 Məntiq tapmacaları</strong><p class="desc">Tapmacanı oxu və cavabını seç.</p>
+<div id="logic-question"></div><div id="logic-options"></div><div id="logic-status" class="game-status"></div>
+<div class="game-toolbar"><button class="game-btn" onclick="nextLogic()">Növbəti tapmaca</button></div>
+</div>
+<div id="game-quiz" class="game-card" hidden>
+<strong>🏆 Bilik yarışı</strong><p class="desc">Ümumi bilik suallarını cavablandır və xalını artır.</p>
+<div id="quiz-progress" class="game-status"></div><div id="quiz-question"></div><div id="quiz-options"></div><div id="quiz-status" class="game-status"></div>
+<div class="game-toolbar"><button class="game-btn" onclick="nextQuiz()">Növbəti sual</button><button class="game-btn" onclick="resetQuiz()">Yenidən başla</button></div>
+</div>
+</section>
+<section class="view" id="news"><button class="back" onclick="goBack()">← Geri</button><div class="hello">📰 ZAHS News</div><p class="desc">Lisey tədbirləri, rəsmi elanlar, yarışlar və nailiyyətlər.</p><div class="panel">Xəbərlər yalnız icazəli redaktorlar tərəfindən paylaşılacaq. Hazırda nümunə bölmədir.</div></section>
+<section class="view" id="community"><button class="back" onclick="goBack()">← Geri</button><div class="hello">🏛️ ZAHS Community</div><p class="desc">Lisey parlamenti və şagird nailiyyətləri.</p><div class="panel">Parlament üzvləri, məktəb layihələri və təsdiqlənmiş nailiyyətlər burada təqdim edilə bilər.</div></section>
+<section class="view" id="profile"><button class="back" onclick="goBack()">← Geri</button><div class="hello">👤 Profile</div><p class="desc">Şagird profili.</p><div class="panel">Profil, sinif, dostlar və şagirdin razılığı ilə paylaşdığı nailiyyətlər.</div></section>
+</main>
+<nav class="bottom"><button class="active" onclick="show('home',this)"><span>⌂</span>Ana səhifə</button><button onclick="show('global',this)"><span>💬</span>Chat</button><button onclick="show('news',this)"><span>📰</span>News</button><button onclick="show('profile',this)"><span>👤</span>Profil</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>if(typeof Chess==="undefined"){document.write('<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"><\/script>')}</script>
+<script>
+let navIdx=0,curView='register',curGame='home';
+function showView(id,btn){curView=id;document.body.classList.toggle('authing',id==='register');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else{const map={home:0,global:1,news:2,profile:3};document.querySelectorAll('.bottom button')[map[id]??0].classList.add('active')}window.scrollTo(0,0)}
+function show(id,btn){
+  if(id===curView&&id!=='games'&&curView!=='register')return;
+  const wasRegister=curView==='register';
+  showView(id,btn);
+  if(id==='games')showGame('home');
+  if(wasRegister){history.replaceState({i:navIdx,v:id,g:null},'')}
+  else{navIdx++;history.pushState({i:navIdx,v:id,g:id==='games'?'home':null},'')}
+}
+function goBack(){if(navIdx>0)history.back();else show('home')}
+function openGame(name){
+  if(name===curGame)return;
+  showGame(name);
+  navIdx++;history.pushState({i:navIdx,v:'games',g:name},'');
+}
+window.addEventListener('popstate',e=>{
+  const s=e.state;
+  if(!s){navIdx=0;showView('home');showGame('home');return}
+  navIdx=s.i;showView(s.v);showGame(s.g||'home');
+});
+history.replaceState({i:0,v:'register',g:null},'');
+const grades={8:['8a1','8a2','8r1','8r2'],9:['9a1','9a2','9a3','9a4','9a5','9r1','9r2','9r3','9r4','9r5'],10:['10a1','10a2','10a3','10a4','10a5','10r1','10r2','10r3','10r4','10r5'],11:['11a1','11a2','11a3','11a4','11a5','11r1','11r2','11r3','11r4','11r5']};
+document.getElementById('classlist').innerHTML=Object.entries(grades).map(([g,cs])=>`<div style="margin:8px 0"><b>${g}-ci sinif</b><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">${cs.map(c=>`<span class="pill">${c}</span>`).join('')}</div></div>`).join('');
+// ---------------- V7 Global Chat: real backend only ----------------
+// Bu iki dəyəri Supabase layihəsinin Project Settings > API bölməsindən doldur.
+// Anon/publishable key istifadə et. service_role açarını HTML-ə HEÇ VAXT yazma.
+const ZAHS_SUPABASE_URL = 'SUPABASE_PROJECT_URL_HERE';
+const ZAHS_SUPABASE_ANON_KEY = 'SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE';
+let zahsSupabase=null, chatChannel=null, currentChatUser=null;
+const chatEl=document.getElementById('chat'), chatStateEl=document.getElementById('chat-state');
+function chatState(message){chatStateEl.textContent=message}
+function chatReady(){return !!(window.supabase && ZAHS_SUPABASE_URL.startsWith('https://') && !ZAHS_SUPABASE_URL.includes('_HERE') && ZAHS_SUPABASE_ANON_KEY && !ZAHS_SUPABASE_ANON_KEY.includes('_HERE'))}
+function setChatEnabled(enabled){document.getElementById('message').disabled=!enabled;document.getElementById('chat-send').disabled=!enabled}
+function escapeChatText(value){return String(value??'')}
+function renderChatMessage(row){
+ const wrap=document.createElement('div');
+ wrap.className='bubble '+(row.user_id===currentChatUser?.id?'me':'other');
+ const meta=document.createElement('div');meta.className='meta';
+ const name=document.createElement('strong');name.textContent=row.display_name||'Şagird';
+ const time=document.createElement('time');time.dateTime=row.created_at;time.textContent=new Date(row.created_at).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
+ meta.append(name,time);
+ const body=document.createElement('div');body.className='body';body.textContent=escapeChatText(row.body);
+ wrap.append(meta,body);chatEl.appendChild(wrap);chatEl.scrollTop=chatEl.scrollHeight;
+}
+async function loadChatHistory(){
+ const {data,error}=await zahsSupabase.from('global_messages').select('id,user_id,display_name,body,created_at').order('created_at',{ascending:true}).limit(100);
+ if(error){chatState('Mesaj tarixçəsi yüklənmədi: '+error.message);return}
+ chatEl.innerHTML='';data.forEach(renderChatMessage);if(!data.length){const p=document.createElement('div');p.className='bubble';p.textContent='Hələ mesaj yoxdur. İlk mesajı sən yaz!';chatEl.appendChild(p)}
+}
+async function connectChat(){
+ if(!chatReady()){setChatEnabled(false);chatState('Backend bağlantısı hazır deyil. Supabase layihəsi yaradılmalı və URL + publishable/anon key əlavə edilməlidir. Buna görə mesaj göndərilməsi bağlıdır.');document.getElementById('global-status').textContent='● BACKEND QOŞULMAYIB';return}
+ zahsSupabase=window.supabase.createClient(ZAHS_SUPABASE_URL,ZAHS_SUPABASE_ANON_KEY);
+ const {data:{session}}=await zahsSupabase.auth.getSession();
+ if(session) await onChatSignedIn(session.user); else {setChatEnabled(false);chatState('Global Chat-a daxil olmaq üçün məktəb tərəfindən təsdiqlənmiş hesabla giriş et.')}
+ zahsSupabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session)onChatSignedIn(session.user);else onChatSignedOut()},0)});
+}
+async function onChatSignedIn(user){
+ currentChatUser=user;document.getElementById('chat-auth').querySelector('#chat-email').hidden=true;document.getElementById('chat-auth').querySelector('#chat-password').hidden=true;document.getElementById('chat-login').hidden=true;document.getElementById('chat-logout').hidden=false;
+ const {data:profile,error}=await zahsSupabase.from('student_profiles').select('display_name,is_blocked,muted_until').eq('id',user.id).single();
+ if(error){setChatEnabled(false);chatState('Profil tapılmadı və ya giriş icazəsi yoxdur. Məktəb administratoru hesabı təsdiqləməlidir.');return}
+ if(profile.is_blocked){setChatEnabled(false);chatState('Hesabın bloklanıb. Məktəb administratoru ilə əlaqə saxla.');return}
+ if(profile.muted_until && new Date(profile.muted_until)>new Date()){setChatEnabled(false);chatState('Mesaj göndərmək müvəqqəti dayandırılıb. Mute bitmə vaxtı: '+new Date(profile.muted_until).toLocaleString('az-AZ'));return}
+ setChatEnabled(true);document.getElementById('global-status').textContent='● SERVERƏ BAĞLI';chatState('Daxil oldun: '+profile.display_name+'. Mesajlar real vaxtda yenilənir.');
+ await loadChatHistory();
+ if(chatChannel) await zahsSupabase.removeChannel(chatChannel);
+ chatChannel=zahsSupabase.channel('zahs-global-messages').on('postgres_changes',{event:'INSERT',schema:'public',table:'global_messages'},payload=>renderChatMessage(payload.new)).subscribe(status=>{if(status==='SUBSCRIBED')chatState('Serverə qoşuldu. Mesajlar real vaxtda gəlir.')});
+}
+function onChatSignedOut(){currentChatUser=null;setChatEnabled(false);if(chatChannel&&zahsSupabase)zahsSupabase.removeChannel(chatChannel);chatChannel=null;chatEl.innerHTML='<div class="bubble">Global Chat-a daxil olmaq üçün təsdiqlənmiş hesabla giriş et.</div>';document.getElementById('chat-auth').querySelector('#chat-email').hidden=false;document.getElementById('chat-auth').querySelector('#chat-password').hidden=false;document.getElementById('chat-login').hidden=false;document.getElementById('chat-logout').hidden=true;chatState('Hesabdan çıxış edildi.')}
+document.getElementById('chat-login').addEventListener('click',async()=>{if(!zahsSupabase){chatState('Əvvəlcə Supabase parametrlərini əlavə et.');return}const email=document.getElementById('chat-email').value.trim(),password=document.getElementById('chat-password').value;if(!email||!password){chatState('E-poçt və parolu daxil et.');return}const {error}=await zahsSupabase.auth.signInWithPassword({email,password});if(error)chatState('Giriş alınmadı: '+error.message)});
+document.getElementById('chat-logout').addEventListener('click',async()=>{if(zahsSupabase)await zahsSupabase.auth.signOut()});
+document.getElementById('send').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('message'),body=input.value.trim();if(!body||!zahsSupabase||!currentChatUser)return;setChatEnabled(false);const {error}=await zahsSupabase.from('global_messages').insert({body});if(error){chatState(error.message.includes('MUTED')?'Hazırda mesaj göndərmək hüququn məhdudlaşdırılıb.':error.message.includes('BLOCKED')?'Hesabın bloklanıb.': 'Mesaj göndərilmədi: '+error.message);setChatEnabled(true)}else{input.value='';const {data:profile}=await zahsSupabase.from('student_profiles').select('is_blocked,muted_until').eq('id',currentChatUser.id).single();if(profile?.muted_until && new Date(profile.muted_until)>new Date()){setChatEnabled(false);chatState((profile.is_blocked?'7 günlük blok tətbiq edildi. ':'30 dəqiqəlik mute tətbiq edildi. ')+'Bitmə vaxtı: '+new Date(profile.muted_until).toLocaleString('az-AZ'))}else{setChatEnabled(true);chatState('Mesaj göndərildi. Server moderasiyası tətbiq olundu.')}}input.focus()});
+if(!document.querySelector('script[data-supabase-sdk]')){const sdk=document.createElement('script');sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sdk.dataset.supabaseSdk='1';sdk.onload=connectChat;sdk.onerror=()=>chatState('Supabase kitabxanası yüklənmədi. İnternet bağlantısını yoxla.');document.head.appendChild(sdk)}
+
+
+// ---------------- Qeydiyyat ----------------
+const regFields=['ad','soyad','is','parol','parol2'];
+function setErr(k,msg){
+  const inp=document.getElementById('reg-'+k);
+  inp.closest('.field').classList.toggle('invalid',!!msg);
+  inp.setAttribute('aria-invalid',msg?'true':'false');
+  document.getElementById('err-'+k).textContent=msg||'';
+}
+function validateReg(){
+  const v=k=>document.getElementById('reg-'+k).value;
+  const nameRe=/^[\p{L}][\p{L}\s'’-]*$/u;
+  const ad=v('ad').trim(),soyad=v('soyad').trim(),no=v('is').trim(),p1=v('parol'),p2=v('parol2');
+  const e={};
+  if(!ad)e.ad='Adını yaz.';else if(ad.length<2||!nameRe.test(ad))e.ad='Adı yalnız hərflərlə yaz.';
+  if(!soyad)e.soyad='Soyadını yaz.';else if(soyad.length<2||!nameRe.test(soyad))e.soyad='Soyadı yalnız hərflərlə yaz.';
+  if(!no)e.is='İş nömrəsini yaz.';else if(!/^\d{4,12}$/.test(no))e.is='İş nömrəsi yalnız rəqəmlərdən ibarət olmalıdır.';
+  if(!p1)e.parol='Parol yaz.';else if(p1.length<8)e.parol='Parol ən azı 8 simvol olmalıdır.';
+  if(!p2)e.parol2='Parolu təkrar yaz.';else if(p1!==p2)e.parol2='Parollar eyni deyil.';
+  regFields.forEach(k=>setErr(k,e[k]));
+  const first=regFields.find(k=>e[k]);
+  if(first)document.getElementById('reg-'+first).focus();
+  return !first;
+}
+regFields.forEach(k=>document.getElementById('reg-'+k).addEventListener('input',()=>setErr(k,'')));
+document.getElementById('reg-show').addEventListener('change',e=>{
+  ['reg-parol','reg-parol2'].forEach(id=>document.getElementById(id).type=e.target.checked?'text':'password');
+});
+document.getElementById('reg-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!validateReg())return;
+  const ad=document.getElementById('reg-ad').value.trim();
+  document.getElementById('hello').textContent='Salam, '+ad+'! 👋';
+  document.getElementById('reg-form').reset();
+  ['reg-parol','reg-parol2'].forEach(id=>document.getElementById(id).type='password');
+  show('home');
+});
+
+// ---------------- ZAHSChat Zəka Oyunları ----------------
+function showGame(name){
+  curGame=name;
+  ['home','chess','xo','logic','quiz'].forEach(id=>{
+    const el=document.getElementById('game-'+id);
+    if(el) el.hidden=(id!==name);
+  });
+  if(name==='chess') renderChess();
+  if(name==='xo' && !xoReady) resetXO();
+  if(name==='logic' && !logicReady) nextLogic();
+  if(name==='quiz' && !quizReady) resetQuiz();
+}
+let chessGame=null,chessSelected=null,chessReady=false;
+const chessSymbols={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+function resetChess(){
+  chessSelected=null;
+  if(typeof Chess==='undefined'){
+    document.getElementById('chess-status').textContent='Şahmat mühərriki yüklənmədi. İnternet bağlantısını yoxla.';
+    document.getElementById('chess-board').innerHTML='';
+    return;
+  }
+  chessGame=new Chess(); chessReady=true; renderChess();
+}
+function renderChess(){
+  const boardEl=document.getElementById('chess-board');
+  if(!chessGame){resetChess();return}
+  boardEl.innerHTML='';
+  const board=chessGame.board();
+  const isMate=chessGame.in_checkmate();
+  const winner=isMate?(chessGame.turn()==='w'?'b':'w'):null;
+  let winnerKingSquare=null,loserKingSquare=null;
+  if(isMate){
+    board.forEach((row,r)=>row.forEach((piece,c)=>{
+      if(piece&&piece.type==='k'){
+        const name='abcdefgh'[c]+(8-r);
+        if(piece.color===winner)winnerKingSquare=name;else loserKingSquare=name;
+      }
+    }));
+  }
+  board.forEach((row,r)=>row.forEach((piece,c)=>{
+    const sq=document.createElement('button');
+    sq.className='chess-square '+((r+c)%2?'dark':'light');
+    const square='abcdefgh'[c]+(8-r);
+    if(piece){
+      const span=document.createElement('span');
+      span.className='chess-piece '+(piece.color==='w'?'white':'black');
+      if(isMate&&piece.color===winner)span.classList.add('winner');
+      span.textContent=chessSymbols[piece.color+piece.type]+'\uFE0E';
+      sq.appendChild(span);
+    }
+    if(isMate&&square===winnerKingSquare)sq.classList.add('winner-king');
+    if(isMate&&square===loserKingSquare)sq.classList.add('loser-king');
+    if(chessSelected===square)sq.classList.add('selected');
+    sq.setAttribute('aria-label',square);
+    sq.addEventListener('click',()=>clickChess(square));
+    boardEl.appendChild(sq);
+  }));
+  let msg=(chessGame.turn()==='w'?'Ağ':'Qara')+' fiqurların növbəsidir.';
+  if(isMate)msg=winner==='w'?'Şah-mat! Ağ komanda qalib gəldi!':'Şah-mat! Qara komanda qalib gəldi!';
+  else if(chessGame.in_check())msg+=' Şah altındadır!';
+  else if(chessGame.in_draw())msg='Heç-heçə!';
+  document.getElementById('chess-status').textContent=msg;
+}
+function clickChess(square){
+  if(!chessGame||chessGame.game_over())return;
+  const piece=chessGame.get(square);
+  if(!chessSelected){
+    if(piece&&piece.color===chessGame.turn()){chessSelected=square;renderChess()}
+    return;
+  }
+  if(piece&&piece.color===chessGame.turn()){chessSelected=square;renderChess();return}
+  const move=chessGame.move({from:chessSelected,to:square,promotion:'q'});
+  chessSelected=null;
+  if(!move){document.getElementById('chess-status').textContent='Bu gediş mümkün deyil. Başqa xana seç.';renderChess();return}
+  renderChess();
+}
+function undoChess(){if(chessGame){chessGame.undo();chessSelected=null;renderChess()}}
+let xoBoard,xoTurn,xoOver,xoReady=false;
+function resetXO(){xoBoard=Array(9).fill('');xoTurn='X';xoOver=false;xoReady=true;renderXO()}
+function renderXO(){
+ const el=document.getElementById('xo-board');el.innerHTML='';
+ xoBoard.forEach((v,i)=>{const b=document.createElement('button');b.className='ttt-cell';b.textContent=v;b.disabled=!!v||xoOver;b.addEventListener('click',()=>playXO(i));el.appendChild(b)});
+ document.getElementById('xo-status').textContent=xoOver?xoTurn+' qalib gəldi!':(xoBoard.every(Boolean)?'Heç-heçə!':xoTurn+' oynayır.');
+ if(xoBoard.every(Boolean)&&!xoOver)document.getElementById('xo-status').textContent='Heç-heçə!';
+}
+function playXO(i){
+ if(xoBoard[i]||xoOver)return;xoBoard[i]=xoTurn;
+ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ if(wins.some(line=>line.every(n=>xoBoard[n]===xoTurn)))xoOver=true;
+ else if(!xoBoard.every(Boolean))xoTurn=xoTurn==='X'?'O':'X';
+ renderXO();
+}
+const logicItems=[
+ {q:'Bir otaqda 3 lampa, çöldə isə 3 açar var. Otağa yalnız bir dəfə girə bilərsən. Hansı açarın hansı lampaya aid olduğunu necə taparsan?',a:['Açarları təsadüfi yoxlamaqla','Bir açarı yandırıb gözləmək, söndürmək; ikincini yandırıb otağa girmək','Üç açarı eyni anda yandırmaq'],c:1,why:'Birinci lampanın istiliyindən, ikinci lampanın yanmasından, üçüncünün sönük və soyuq olmasından istifadə edilir.'},
+ {q:'Ardıcıllığı tamamla: 2, 4, 8, 16, ...',a:['18','24','32'],c:2,why:'Hər ədəd əvvəlkinin 2 mislidir.'},
+ {q:'Səndə 5 alma var. 2-ni götürdün. Səndə neçə alma var?',a:['3','2','5'],c:1,why:'Götürdüyün 2 alma səndədir.'},
+ {q:'Hansı ayda 28 gün var?',a:['Yalnız fevralda','Bütün aylarda','Heç birində'],c:1,why:'Bütün aylarda ən azı 28 gün var.'},
+ {q:'Ardıcıllığı tamamla: 1, 1, 2, 3, 5, 8, ...',a:['11','13','15'],c:1,why:'Hər ədəd əvvəlki ikisinin cəmidir: 5 + 8 = 13.'},
+ {q:'Qiyməti 10 AZN olan məhsula 20% endirim edilib. Yeni qiymət nə qədərdir?',a:['8 AZN','9 AZN','7 AZN'],c:0,why:'10-un 20%-i 2-dir, 10 − 2 = 8.'},
+ {q:'Ata 30, oğul 6 yaşındadır. Neçə ildən sonra ata oğlundan düz 3 dəfə böyük olacaq?',a:['4 ildən sonra','6 ildən sonra','8 ildən sonra'],c:1,why:'6 ildən sonra ata 36, oğul 12 yaşında olacaq və 36 = 3 × 12.'},
+ {q:'Divar saatı 3 dəfə vuranda 3 saniyə çəkir. 6 dəfə vuranda neçə saniyə çəkər?',a:['6 saniyə','7,5 saniyə','9 saniyə'],c:1,why:'Vuruşlar arasında fasilə sayına baxılır: 3 vuruşda 2 fasilə (hər biri 1,5 san.), 6 vuruşda 5 fasilə: 5 × 1,5 = 7,5.'}
+];
+let logicIndex=-1,logicReady=false;
+function nextLogic(){
+ logicReady=true;logicIndex=(logicIndex+1)%logicItems.length;const item=logicItems[logicIndex];
+ document.getElementById('logic-question').textContent=item.q;
+ const opts=document.getElementById('logic-options');opts.innerHTML='';
+ item.a.forEach((a,i)=>{const b=document.createElement('button');b.className='answer-option';b.textContent=a;b.onclick=()=>{[...opts.children].forEach(x=>x.disabled=true);document.getElementById('logic-status').textContent=(i===item.c?'Düzgün cavab! ':'Bu dəfə alınmadı. ')+item.why};opts.appendChild(b)});
+ document.getElementById('logic-status').textContent='Cavabını seç.';
+}
+const quizItems=[
+ {q:'Azərbaycanın paytaxtı hansıdır?',a:['Gəncə','Bakı','Şəki'],c:1},
+ {q:'Su normal atmosfer təzyiqində neçə °C-də qaynayır?',a:['50°C','100°C','150°C'],c:1},
+ {q:'Günəş sistemində ən böyük planet hansıdır?',a:['Mars','Yer','Yupiter'],c:2},
+ {q:'Bir həftədə neçə gün var?',a:['5','7','9'],c:1},
+ {q:'Azərbaycanın dövlət dili hansıdır?',a:['Azərbaycan dili','İngilis dili','Rus dili'],c:0},
+ {q:'Suyun kimyəvi formulu hansıdır?',a:['CO2','H2O','O2'],c:1},
+ {q:'Üçbucağın daxili bucaqlarının cəmi neçə dərəcədir?',a:['90°','180°','360°'],c:1},
+ {q:'Hansı planet “Qırmızı planet” adlanır?',a:['Mars','Venera','Saturn'],c:0},
+ {q:'Ən böyük okean hansıdır?',a:['Atlantik','Hind','Sakit'],c:2},
+ {q:'Bitkilər fotosintez zamanı havadan hansı qazı udur?',a:['Oksigen','Karbon qazı','Azot'],c:1},
+ {q:'“Xəmsə” əsərinin müəllifi kimdir?',a:['Nizami Gəncəvi','Füzuli','Nəsimi'],c:0},
+ {q:'Azərbaycanın ən hündür dağı hansıdır?',a:['Şahdağ','Bazardüzü','Murovdağ'],c:1},
+ {q:'Pi (π) ədədi təxminən neçəyə bərabərdir?',a:['2,14','3,14','4,14'],c:1}
+];
+let quizIndex=0,quizScore=0,quizReady=false,quizAnswered=false;
+function resetQuiz(){quizItems.sort(()=>Math.random()-.5);quizIndex=0;quizScore=0;quizReady=true;quizAnswered=false;renderQuiz()}
+function renderQuiz(){
+ const item=quizItems[quizIndex];document.getElementById('quiz-progress').textContent='Sual '+(quizIndex+1)+' / '+quizItems.length+' · Xal: '+quizScore;
+ document.getElementById('quiz-question').textContent=item.q;document.getElementById('quiz-status').textContent='Cavabını seç.';
+ const opts=document.getElementById('quiz-options');opts.innerHTML='';quizAnswered=false;
+ item.a.forEach((a,i)=>{const b=document.createElement('button');b.className='answer-option';b.textContent=a;b.onclick=()=>{if(quizAnswered)return;quizAnswered=true;const correct=i===item.c;if(correct)quizScore++;[...opts.children].forEach(x=>x.disabled=true);b.textContent+=(correct?' ✓':' ✕');document.getElementById('quiz-status').textContent=correct?'Düzgün cavab!':'Düzgün cavab: '+item.a[item.c]};opts.appendChild(b)});
+}
+function nextQuiz(){
+ if(!quizReady){resetQuiz();return}
+ if(!quizAnswered){document.getElementById('quiz-status').textContent='Əvvəlcə cavab seç, sonra növbəti suala keç.';return}
+ if(quizIndex===quizItems.length-1){document.getElementById('quiz-question').textContent='Yarış tamamlandı!';document.getElementById('quiz-options').innerHTML='';document.getElementById('quiz-status').textContent='Nəticən: '+quizScore+' / '+quizItems.length+' xal.';return}
+ quizIndex++;renderQuiz();
+}
+</script>
+</body></html>

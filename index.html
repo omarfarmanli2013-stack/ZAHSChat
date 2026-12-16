@@ -291,16 +291,48 @@ regFields.forEach(k=>document.getElementById('reg-'+k).addEventListener('input',
 document.getElementById('reg-show').addEventListener('change',e=>{
   ['reg-parol','reg-parol2'].forEach(id=>document.getElementById(id).type=e.target.checked?'text':'password');
 });
-document.getElementById('reg-form').addEventListener('submit',e=>{
+document.getElementById('reg-form').addEventListener('submit', async e => {
   e.preventDefault();
-  if(!validateReg())return;
-  const ad=document.getElementById('reg-ad').value.trim();
-  document.getElementById('hello').textContent='Salam, '+ad+'! 👋';
+  if (!validateReg()) return;
+
+  const ad = document.getElementById('reg-ad').value.trim();
+  const soyad = document.getElementById('reg-soyad').value.trim();
+  const isNomresi = document.getElementById('reg-is').value.trim();
+  const parol = document.getElementById('reg-parol').value;
+
+  const enc = new TextEncoder().encode(isNomresi + ':' + parol);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  const parolHash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+  if (typeof zahsSupabase !== 'undefined' && zahsSupabase) {
+    const { data: existing } = await zahsSupabase
+      .from('zahs_users')
+      .select('id')
+      .eq('is_nomresi', isNomresi)
+      .maybeSingle();
+
+    if (existing) {
+      setErr('is', 'Bu iş nömrəsi ilə artıq qeydiyyat var.');
+      document.getElementById('reg-is').focus();
+      return;
+    }
+
+    const { error } = await zahsSupabase
+      .from('zahs_users')
+      .insert([{ ad, soyad, is_nomresi: isNomresi, parol_hash: parolHash }]);
+
+    if (error) {
+      setErr('is', 'Qeydiyyat zamanı xəta baş verdi. Yenidən yoxla.');
+      return;
+    }
+  }
+
+  localStorage.setItem('zahs_user', JSON.stringify({ ad, soyad, is_nomresi: isNomresi }));
+  document.getElementById('hello').textContent = 'Salam, ' + ad + '!';
   document.getElementById('reg-form').reset();
-  ['reg-parol','reg-parol2'].forEach(id=>document.getElementById(id).type='password');
+  ['reg-parol', 'reg-parol2'].forEach(id => document.getElementById(id).type = 'password');
   show('home');
 });
-
 // ---------------- ZAHSChat Zəka Oyunları ----------------
 function showGame(name){
   curGame=name;

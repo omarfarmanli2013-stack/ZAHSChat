@@ -241,7 +241,7 @@ async function loadChatHistory(){
 }
 async function connectChat(){
  if(!chatReady()){setChatEnabled(false);chatState('Backend bağlantısı hazır deyil. Supabase layihəsi yaradılmalı və URL + publishable/anon key əlavə edilməlidir. Buna görə mesaj göndərilməsi bağlıdır.');document.getElementById('global-status').textContent='● BACKEND QOŞULMAYIB';return}
- zahsSupabase=window.supabase.createClient(ZAHS_SUPABASE_URL,ZAHS_SUPABASE_ANON_KEY);
+ zahsSupabase=window.supabase.createClient(ZAHS_SUPABASE_URL,ZAHS_SUPABASE_ANON_KEY);document.getElementById('global-status').textContent='● SERVERƏ BAĞLI';
  const {data:{session}}=await zahsSupabase.auth.getSession();
  if(session) await onChatSignedIn(session.user); else {setChatEnabled(false);chatState('Global Chat-a daxil olmaq üçün məktəb tərəfindən təsdiqlənmiş hesabla giriş et.')}
  zahsSupabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session)onChatSignedIn(session.user);else onChatSignedOut()},0)});

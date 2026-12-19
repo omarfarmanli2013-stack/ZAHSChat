@@ -300,11 +300,38 @@ document.getElementById('reg-form').addEventListener('submit', async e => {
   const isNomresi = document.getElementById('reg-is').value.trim();
   const parol = document.getElementById('reg-parol').value;
 
+  const norm = s => String(s || '').trim().toLocaleLowerCase('az').replace(/\s+/g, ' ');
+
   const enc = new TextEncoder().encode(isNomresi + ':' + parol);
   const buf = await crypto.subtle.digest('SHA-256', enc);
   const parolHash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 
+  let sinif = '';
+
   if (typeof zahsSupabase !== 'undefined' && zahsSupabase) {
+    const { data: registryRow, error: regErr } = await zahsSupabase
+      .from('school_registry')
+      .select('is_nomresi, ad, soyad, sinif')
+      .eq('is_nomresi', isNomresi)
+      .maybeSingle();
+
+    if (regErr) {
+      setErr('is', 'Məktəb siyahısı yoxlanarkən xəta baş verdi.');
+      return;
+    }
+
+    if (
+      !registryRow ||
+      norm(registryRow.ad) !== norm(ad) ||
+      norm(registryRow.soyad) !== norm(soyad)
+    ) {
+      setErr('is', 'Ad, soyad və ya iş nömrəsi rəsmi məktəb siyahısı ilə uyğun gəlmir.');
+      document.getElementById('reg-is').focus();
+      return;
+    }
+
+    sinif = String(registryRow.sinif || '').trim();
+
     const { data: existing } = await zahsSupabase
       .from('zahs_users')
       .select('id')
@@ -316,6 +343,23 @@ document.getElementById('reg-form').addEventListener('submit', async e => {
       document.getElementById('reg-is').focus();
       return;
     }
+
+    const { error } = await zahsSupabase
+      .from('zahs_users')
+      .insert([{ ad, soyad, is_nomresi: isNomresi, sinif, parol_hash: parolHash }]);
+
+    if (error) {
+      setErr('is', 'Qeydiyyat zamanı xəta baş verdi. Yenidən yoxla.');
+      return;
+    }
+  }
+
+  localStorage.setItem('zahs_user', JSON.stringify({ ad, soyad, is_nomresi: isNomresi, sinif }));
+  document.getElementById('hello').textContent = 'Salam, ' + ad + (sinif ? ' (' + sinif + ')' : '') + '!';
+  document.getElementById('reg-form').reset();
+  ['reg-parol', 'reg-parol2'].forEach(id => document.getElementById(id).type = 'password');
+  show('home');
+});
 
     const { error } = await zahsSupabase
       .from('zahs_users')

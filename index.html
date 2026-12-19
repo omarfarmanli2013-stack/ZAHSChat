@@ -360,23 +360,6 @@ document.getElementById('reg-form').addEventListener('submit', async e => {
   ['reg-parol', 'reg-parol2'].forEach(id => document.getElementById(id).type = 'password');
   show('home');
 });
-
-    const { error } = await zahsSupabase
-      .from('zahs_users')
-      .insert([{ ad, soyad, is_nomresi: isNomresi, parol_hash: parolHash }]);
-
-    if (error) {
-      setErr('is', 'Qeydiyyat zamanı xəta baş verdi. Yenidən yoxla.');
-      return;
-    }
-  }
-
-  localStorage.setItem('zahs_user', JSON.stringify({ ad, soyad, is_nomresi: isNomresi }));
-  document.getElementById('hello').textContent = 'Salam, ' + ad + '!';
-  document.getElementById('reg-form').reset();
-  ['reg-parol', 'reg-parol2'].forEach(id => document.getElementById(id).type = 'password');
-  show('home');
-});
 // ---------------- ZAHSChat Zəka Oyunları ----------------
 function showGame(name){
   curGame=name;

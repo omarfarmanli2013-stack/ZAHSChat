@@ -374,7 +374,7 @@ if (!document.querySelector('script[data-supabase-sdk]')) {
   const sdk = document.createElement('script');
   sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   sdk.dataset.supabaseSdk = '1';
-  sdk.onload = () => { if (curView === 'global') connectChat(); };
+  sdk.onload = () => { connectChat(); };
   sdk.onerror = () => chatState('Supabase kitabxanası yüklənmədi.');
   document.head.appendChild(sdk);
 }

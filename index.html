@@ -136,19 +136,15 @@ main{max-width:720px;margin:auto;padding:17px 15px 94px}
 </section>
 
 <section class="view" id="global">
- <button class="back" onclick="goBack()">← Geri</button><div class="hello">💬 Global Chat</div><p class="desc">Təsdiqlənmiş üzvlər üçün ümumi söhbət otağı.</p>
- <div class="chat-auth" id="chat-auth">
-  <b>Şagird hesabı ilə giriş</b>
-  <p class="chat-state">Chat yalnız məktəb tərəfindən yaradılmış/təsdiqlənmiş hesablarla açılır. Test üçün real şagird məlumatı istifadə etmə.</p>
-  <label class="field"><span>Təsdiqlənmiş hesabın e-poçtu</span><input id="chat-email" type="email" autocomplete="username" placeholder="məktəb hesabı"></label>
-  <label class="field"><span>Parol</span><input id="chat-password" type="password" autocomplete="current-password" placeholder="Parol"></label>
-  <button type="button" id="chat-login">Daxil ol</button>
-  <button type="button" id="chat-logout" hidden>Çıxış</button>
- </div>
- <div class="chat-state" id="chat-state" role="status" aria-live="polite">Backend bağlantısı gözlənilir. Supabase parametrləri əlavə edilməyib.</div>
- <div class="panel chatbox" id="chat" aria-live="polite"><div class="bubble">Global Chat serverə qoşulduqdan və hesabla daxil olduqdan sonra açılacaq.</div></div>
- <form class="composer" id="send"><input id="message" placeholder="Mesaj yaz..." autocomplete="off" maxlength="1000" disabled><button id="chat-send" disabled>Göndər</button></form>
- <p class="notice">Mesajlar serverdə saxlanır. Söyüş filtri, xəbərdarlıq, mute və blok server tərəfində tətbiq olunur. Backend konfiqurasiya edilməyibsə, mesaj göndərmək bağlı qalır.</p>
+ <button class="back" onclick="goBack()">← Geri</button>
+ <div class="hello">💬 Global Chat</div>
+ <p class="desc">Ümumi söhbət otağı — daxil olmuş şagird hesabı ilə işləyir.</p>
+ <div class="chat-state" id="chat-state" role="status" aria-live="polite">Yüklənir...</div>
+ <div class="panel chatbox" id="chat" aria-live="polite"><div class="bubble">Mesajlar yüklənir...</div></div>
+ <form class="composer" id="send">
+  <input id="message" placeholder="Mesaj yaz..." autocomplete="off" maxlength="1000" disabled>
+  <button id="chat-send" disabled>Göndər</button>
+ </form>
 </section>
 
 <section class="view" id="classes"><button class="back" onclick="goBack()">← Geri</button><div class="hello">🏫 Classrooms</div><p class="desc">Sinif otaqları — layihədə planlaşdırılan 34 sinif.</p><div class="panel" id="classlist"></div></section>
@@ -232,54 +228,156 @@ history.replaceState({i:0,v:'register',g:null},'');
 const grades={8:['8a1','8a2','8r1','8r2'],9:['9a1','9a2','9a3','9a4','9a5','9r1','9r2','9r3','9r4','9r5'],10:['10a1','10a2','10a3','10a4','10a5','10r1','10r2','10r3','10r4','10r5'],11:['11a1','11a2','11a3','11a4','11a5','11r1','11r2','11r3','11r4','11r5']};
 document.getElementById('classlist').innerHTML=Object.entries(grades).map(([g,cs])=>`<div style="margin:8px 0"><b>${g}-ci sinif</b><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">${cs.map(c=>`<span class="pill">${c}</span>`).join('')}</div></div>`).join('');
 
-// ---------------- V7 Global Chat: real backend only ----------------
+// ---------------- Global Chat (zahs_user + Supabase Realtime) ----------------
 const ZAHS_SUPABASE_URL = 'https://aejbzdlybcisovhmetkg.supabase.co';
 const ZAHS_SUPABASE_ANON_KEY = 'sb_publishable_p10egGcffEpusvhUeaeNwA_aLjd0I46';
-let zahsSupabase=null, chatChannel=null, currentChatUser=null;
-const chatEl=document.getElementById('chat'), chatStateEl=document.getElementById('chat-state');
-function chatState(message){chatStateEl.textContent=message}
-function chatReady(){return !!(window.supabase && ZAHS_SUPABASE_URL.startsWith('https://') && !ZAHS_SUPABASE_URL.includes('_HERE') && ZAHS_SUPABASE_ANON_KEY && !ZAHS_SUPABASE_ANON_KEY.includes('_HERE'))}
-function setChatEnabled(enabled){document.getElementById('message').disabled=!enabled;document.getElementById('chat-send').disabled=!enabled}
-function escapeChatText(value){return String(value??'')}
-function renderChatMessage(row){
- const wrap=document.createElement('div');
- wrap.className='bubble '+(row.user_id===currentChatUser?.id?'me':'other');
- const meta=document.createElement('div');meta.className='meta';
- const name=document.createElement('strong');name.textContent=row.display_name||'Şagird';
- const time=document.createElement('time');time.dateTime=row.created_at;time.textContent=new Date(row.created_at).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
- meta.append(name,time);
- const body=document.createElement('div');body.className='body';body.textContent=escapeChatText(row.body);
- wrap.append(meta,body);chatEl.appendChild(wrap);chatEl.scrollTop=chatEl.scrollHeight;
-}
-async function loadChatHistory(){
- const {data,error}=await zahsSupabase.from('global_messages').select('id,user_id,display_name,body,created_at').order('created_at',{ascending:true}).limit(100);
- if(error){chatState('Mesaj tarixçəsi yüklənmədi: '+error.message);return}
- chatEl.innerHTML='';data.forEach(renderChatMessage);if(!data.length){const p=document.createElement('div');p.className='bubble';p.textContent='Hələ mesaj yoxdur. İlk mesajı sən yaz!';chatEl.appendChild(p)}
-}
-async function connectChat(){
- if(!chatReady()){setChatEnabled(false);chatState('Backend bağlantısı hazır deyil.');document.getElementById('global-status').textContent='● BACKEND QOŞULMAYIB';return}
- zahsSupabase=window.supabase.createClient(ZAHS_SUPABASE_URL,ZAHS_SUPABASE_ANON_KEY);document.getElementById('global-status').textContent='● SERVERƏ BAĞLI';
- const {data:{session}}=await zahsSupabase.auth.getSession();
- if(session) await onChatSignedIn(session.user); else {setChatEnabled(false);chatState('Global Chat-a daxil olmaq üçün məktəb tərəfindən təsdiqlənmiş hesabla giriş et.')}
- zahsSupabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session)onChatSignedIn(session.user);else onChatSignedOut()},0)});
-}
-async function onChatSignedIn(user){
- currentChatUser=user;document.getElementById('chat-auth').querySelector('#chat-email').hidden=true;document.getElementById('chat-auth').querySelector('#chat-password').hidden=true;document.getElementById('chat-login').hidden=true;document.getElementById('chat-logout').hidden=false;
- const {data:profile,error}=await zahsSupabase.from('student_profiles').select('display_name,is_blocked,muted_until').eq('id',user.id).single();
- if(error){setChatEnabled(false);chatState('Profil tapılmadı və ya giriş icazəsi yoxdur.');return}
- if(profile.is_blocked){setChatEnabled(false);chatState('Hesabın bloklanıb.');return}
- if(profile.muted_until && new Date(profile.muted_until)>new Date()){setChatEnabled(false);chatState('Mute bitmə vaxtı: '+new Date(profile.muted_until).toLocaleString('az-AZ'));return}
- setChatEnabled(true);document.getElementById('global-status').textContent='● SERVERƏ BAĞLI';chatState('Daxil oldun: '+profile.display_name+'.');
- await loadChatHistory();
- if(chatChannel) await zahsSupabase.removeChannel(chatChannel);
- chatChannel=zahsSupabase.channel('zahs-global-messages').on('postgres_changes',{event:'INSERT',schema:'public',table:'global_messages'},payload=>renderChatMessage(payload.new)).subscribe(status=>{if(status==='SUBSCRIBED')chatState('Serverə qoşuldu. Mesajlar real vaxtda gəlir.')});
-}
-function onChatSignedOut(){currentChatUser=null;setChatEnabled(false);if(chatChannel&&zahsSupabase)zahsSupabase.removeChannel(chatChannel);chatChannel=null;chatEl.innerHTML='<div class="bubble">Global Chat-a daxil olmaq üçün təsdiqlənmiş hesabla giriş et.</div>';document.getElementById('chat-auth').querySelector('#chat-email').hidden=false;document.getElementById('chat-auth').querySelector('#chat-password').hidden=false;document.getElementById('chat-login').hidden=false;document.getElementById('chat-logout').hidden=true;chatState('Hesabdan çıxış edildi.')}
-document.getElementById('chat-login').addEventListener('click',async()=>{if(!zahsSupabase){chatState('Əvvəlcə Supabase parametrlərini əlavə et.');return}const email=document.getElementById('chat-email').value.trim(),password=document.getElementById('chat-password').value;if(!email||!password){chatState('E-poçt və parolu daxil et.');return}const {error}=await zahsSupabase.auth.signInWithPassword({email,password});if(error)chatState('Giriş alınmadı: '+error.message)});
-document.getElementById('chat-logout').addEventListener('click',async()=>{if(zahsSupabase)await zahsSupabase.auth.signOut()});
-document.getElementById('send').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('message'),body=input.value.trim();if(!body||!zahsSupabase||!currentChatUser)return;setChatEnabled(false);const {error}=await zahsSupabase.from('global_messages').insert({body});if(error){chatState('Mesaj göndərilmədi: '+error.message);setChatEnabled(true)}else{input.value='';setChatEnabled(true);chatState('Mesaj göndərildi.')}input.focus()});
-if(!document.querySelector('script[data-supabase-sdk]')){const sdk=document.createElement('script');sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sdk.dataset.supabaseSdk='1';sdk.onload=connectChat;sdk.onerror=()=>chatState('Supabase kitabxanası yüklənmədi.');document.head.appendChild(sdk)}
+let zahsSupabase = null, chatChannel = null, chatSubscribed = false;
+const chatEl = document.getElementById('chat');
+const chatStateEl = document.getElementById('chat-state');
 
+function chatState(msg) { if (chatStateEl) chatStateEl.textContent = msg; }
+function getCurrentZahsUser() {
+  try {
+    const u = JSON.parse(localStorage.getItem('zahs_user') || 'null');
+    return (u && u.ad && u.is_nomresi) ? u : null;
+  } catch (_) { return null; }
+}
+function getDisplayName(u) {
+  const full = [u.ad, u.soyad].filter(Boolean).join(' ').trim() || 'Şagird';
+  return u.sinif ? `${full} (${u.sinif})` : full;
+}
+function setChatEnabled(enabled) {
+  const inp = document.getElementById('message');
+  const btn = document.getElementById('chat-send');
+  if (inp) inp.disabled = !enabled;
+  if (btn) btn.disabled = !enabled;
+}
+function renderChatMessage(row) {
+  const me = getCurrentZahsUser();
+  const isMe = !!(me && row.is_nomresi && String(row.is_nomresi) === String(me.is_nomresi));
+  if (chatEl.querySelector('.bubble[data-empty="1"]')) chatEl.innerHTML = '';
+  if (row.id && chatEl.querySelector(`[data-msg-id="${row.id}"]`)) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble ' + (isMe ? 'me' : 'other');
+  if (row.id) wrap.dataset.msgId = row.id;
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const name = document.createElement('strong');
+  name.textContent = row.display_name || 'Şagird';
+  const time = document.createElement('time');
+  time.dateTime = row.created_at || '';
+  time.textContent = row.created_at
+    ? new Date(row.created_at).toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  meta.append(name, time);
+
+  const body = document.createElement('div');
+  body.className = 'body';
+  body.textContent = String(row.body ?? '');
+
+  wrap.append(meta, body);
+  chatEl.appendChild(wrap);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+async function loadChatHistory() {
+  const { data, error } = await zahsSupabase
+    .from('global_messages')
+    .select('id,is_nomresi,display_name,sinif,body,created_at')
+    .order('created_at', { ascending: true })
+    .limit(100);
+  if (error) {
+    chatState('Mesaj tarixçəsi yüklənmədi: ' + error.message);
+    return;
+  }
+  chatEl.innerHTML = '';
+  if (!data || !data.length) {
+    chatEl.innerHTML = '<div class="bubble" data-empty="1">Hələ mesaj yoxdur. İlk mesajı sən yaz!</div>';
+    return;
+  }
+  data.forEach(renderChatMessage);
+}
+async function connectChat() {
+  if (!window.supabase) {
+    setChatEnabled(false);
+    chatState('Supabase kitabxanası yüklənmədi.');
+    return;
+  }
+  if (!zahsSupabase) {
+    zahsSupabase = window.supabase.createClient(ZAHS_SUPABASE_URL, ZAHS_SUPABASE_ANON_KEY);
+  }
+  const statusEl = document.getElementById('global-status');
+  if (statusEl) statusEl.textContent = '● SERVERƏ BAĞLI';
+
+  const me = getCurrentZahsUser();
+  if (!me) {
+    setChatEnabled(false);
+    chatState('Global Chat üçün əvvəlcə Qeydiyyat və ya Daxil ol ilə hesaba gir.');
+    return;
+  }
+  setChatEnabled(true);
+  chatState('Daxil oldun: ' + getDisplayName(me) + '. Yüklənir...');
+  await loadChatHistory();
+
+  if (!chatSubscribed) {
+    if (chatChannel) await zahsSupabase.removeChannel(chatChannel);
+    chatChannel = zahsSupabase
+      .channel('zahs-global-messages')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'global_messages' }, payload => {
+        renderChatMessage(payload.new);
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          chatSubscribed = true;
+          chatState('Canlı əlaqə aktivdir: ' + getDisplayName(me));
+        }
+      });
+  }
+}
+document.getElementById('send').addEventListener('submit', async e => {
+  e.preventDefault();
+  const me = getCurrentZahsUser();
+  const input = document.getElementById('message');
+  const body = (input?.value || '').trim();
+  if (!body) return;
+  if (!me) { chatState('Mesaj yazmaq üçün hesaba daxil ol.'); return; }
+  if (!zahsSupabase) { chatState('Server bağlantısı hazır deyil.'); return; }
+
+  setChatEnabled(false);
+  const { data, error } = await zahsSupabase
+    .from('global_messages')
+    .insert([{
+      is_nomresi: String(me.is_nomresi),
+      display_name: getDisplayName(me),
+      sinif: String(me.sinif || ''),
+      body
+    }])
+    .select('id,is_nomresi,display_name,sinif,body,created_at')
+    .single();
+
+  setChatEnabled(true);
+  if (error) {
+    chatState('Mesaj göndərilmədi: ' + error.message);
+    return;
+  }
+  input.value = '';
+  if (data) renderChatMessage(data);
+  input.focus();
+});
+const _origShowView = showView;
+showView = function(id, btn) {
+  _origShowView(id, btn);
+  if (id === 'global') connectChat();
+};
+if (!document.querySelector('script[data-supabase-sdk]')) {
+  const sdk = document.createElement('script');
+  sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  sdk.dataset.supabaseSdk = '1';
+  sdk.onload = () => { if (curView === 'global') connectChat(); };
+  sdk.onerror = () => chatState('Supabase kitabxanası yüklənmədi.');
+  document.head.appendChild(sdk);
+}
 // ---------------- Qeydiyyat & Giriş ----------------
 function applyUserSession(user) {
   const helloEl = document.getElementById('hello');

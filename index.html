@@ -360,6 +360,48 @@ document.getElementById('reg-form').addEventListener('submit', async e => {
   ['reg-parol', 'reg-parol2'].forEach(id => document.getElementById(id).type = 'password');
   show('home');
 });
+ async function loginUser(isNomresiRaw, parol) {
+  const isNomresi = String(isNomresiRaw || '').trim();
+  if (!isNomresi || !parol) {
+    return { ok: false, message: 'İş nömrəsi və parolu daxil et.' };
+  }
+
+  const { data: user, error } = await zahsSupabase
+    .from('zahs_users')
+    .select('id, ad, soyad, is_nomresi, sinif, parol_hash')
+    .eq('is_nomresi', isNomresi)
+    .maybeSingle();
+
+  if (error) {
+    return { ok: false, message: 'Serverlə əlaqədə xəta baş verdi.' };
+  }
+  if (!user) {
+    return { ok: false, message: 'Bu iş nömrəsi ilə hesab tapılmadı.' };
+  }
+
+  const enc = new TextEncoder().encode(isNomresi + ':' + parol);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  const parolHash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+  if (user.parol_hash !== parolHash) {
+    return { ok: false, message: 'Parol yanlışdır.' };
+  }
+
+  localStorage.setItem('zahs_user', JSON.stringify({
+    ad: user.ad,
+    soyad: user.soyad,
+    is_nomresi: user.is_nomresi,
+    sinif: user.sinif
+  }));
+
+  const helloEl = document.getElementById('hello');
+  if (helloEl) {
+    helloEl.textContent = 'Salam, ' + user.ad + (user.sinif ? ' (' + user.sinif + ')' : '') + '!';
+  }
+
+  show('home');
+  return { ok: true };
+}
 // ---------------- ZAHSChat Zəka Oyunları ----------------
 function showGame(name){
   curGame=name;

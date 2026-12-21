@@ -402,6 +402,55 @@ document.getElementById('reg-form').addEventListener('submit', async e => {
   show('home');
   return { ok: true };
 }
+ <div id="login-box" style="display:none;">
+  <h3>Daxil ol</h3>
+  <form id="login-form">
+    <input id="login-is" type="text" placeholder="İş nömrəsi" required />
+    <input id="login-parol" type="password" placeholder="Parol" required />
+    <button type="submit">Daxil ol</button>
+  </form>
+  <p id="login-err"></p>
+  <button type="button" id="to-reg-btn">Hesabın yoxdur? Qeydiyyatdan keç</button>
+</div>
+
+<button type="button" id="to-login-btn">Artıq hesabın var? Daxil ol</button>
+  const regFormEl = document.getElementById('reg-form');
+const loginBoxEl = document.getElementById('login-box');
+const loginFormEl = document.getElementById('login-form');
+const loginErrEl = document.getElementById('login-err');
+const toLoginBtn = document.getElementById('to-login-btn');
+const toRegBtn = document.getElementById('to-reg-btn');
+
+if (toLoginBtn && loginBoxEl && regFormEl) {
+  toLoginBtn.addEventListener('click', () => {
+    regFormEl.style.display = 'none';
+    toLoginBtn.style.display = 'none';
+    loginBoxEl.style.display = 'block';
+    if (loginErrEl) loginErrEl.textContent = '';
+  });
+}
+
+if (toRegBtn && loginBoxEl && regFormEl) {
+  toRegBtn.addEventListener('click', () => {
+    loginBoxEl.style.display = 'none';
+    regFormEl.style.display = 'block';
+    if (toLoginBtn) toLoginBtn.style.display = 'inline-block';
+  });
+}
+
+if (loginFormEl) {
+  loginFormEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const isVal = document.getElementById('login-is')?.value || '';
+    const parolVal = document.getElementById('login-parol')?.value || '';
+    if (loginErrEl) loginErrEl.textContent = 'Yoxlanılır...';
+
+    const res = await loginUser(isVal, parolVal);
+    if (!res.ok && loginErrEl) {
+      loginErrEl.textContent = res.message;
+    }
+  });
+}
 // ---------------- ZAHSChat Zəka Oyunları ----------------
 function showGame(name){
   curGame=name;
